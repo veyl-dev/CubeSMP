@@ -60,7 +60,33 @@ Open Payment settings to configure GCash and Maya account names, numbers, QR cod
 
 ## 6. Deploy the website
 
-Build with `pnpm --filter @cubesmp/web build` and run with `pnpm --filter @cubesmp/web start`. Configure HTTPS and provide all runtime environment variables. Keep `SUPABASE_SECRET_KEY` server-side only. Configure Supabase database backups and Storage retention for uploaded proof objects.
+### Vercel deployment
+
+1. Push the application branch to GitHub and import `veyl-dev/CubeSMP` in Vercel.
+2. In **Project Settings → General**, set **Root Directory** to `apps/web`. Enable **Include files outside the Root Directory** because the pnpm workspace and shared lockfile/configuration live at the repository root.
+3. Keep the Framework Preset as **Next.js**. The repository includes `apps/web/vercel.json`; it installs the pnpm workspace from the repository root and runs Prisma Client generation before the Next.js production build. Do not set a custom output directory.
+4. Add the following variables under **Project Settings → Environment Variables** for Production (and Preview if you want preview deployments to use a separate/test database):
+
+   - `SUPABASE_URL`
+   - `SUPABASE_SECRET_KEY` (server-only; never prefix with `NEXT_PUBLIC_`)
+   - `DATABASE_URL` (Supabase Transaction Pooler, port `6543`, with `pgbouncer=true&connection_limit=1`)
+   - `DIRECT_URL` (direct PostgreSQL connection, used for migrations only)
+   - `APP_URL` (your final `https://...vercel.app` domain or custom domain)
+   - `SESSION_SECRET` (at least 32 random characters; use a different value for Preview)
+   - `BRIDGE_SHARED_SECRET` (at least 32 random characters; must match the Paper plugin config)
+   - `MINECRAFT_SERVER_HOST=play.cubyn.xyz`
+   - `MINECRAFT_SERVER_PORT=25596`
+
+   `OWNER_BOOTSTRAP_EMAIL`, `OWNER_BOOTSTRAP_PASSWORD`, and `OWNER_BOOTSTRAP_MINECRAFT_NAME` are only needed temporarily when creating the first Owner. Do not leave the bootstrap password in the deployed runtime environment.
+5. Before the first deployment, baseline the existing Supabase database migration history using the three `prisma migrate resolve --applied ...` commands in section 3. Run them from a trusted local environment with the production `DIRECT_URL`; do not put database passwords in Git or run `prisma migrate dev` on production.
+6. Deploy. After deployment, open the Vercel URL and verify the homepage, `/api/server-status`, registration/login, account dashboard, image uploads, and an admin-only action. Set the custom domain in Vercel and update `APP_URL` to match it, then redeploy.
+7. The Paper Bridge stays on your Minecraft server host, not Vercel. Set `website.url` in its config to the deployed HTTPS website origin and ensure `BRIDGE_SHARED_SECRET` matches. Vercel hosts the Next.js website/API only.
+
+Vercel functions are stateless and may run in multiple instances. Do not store uploads, sessions, or other persistent data on the local filesystem; this app uses Supabase Postgres and Storage for those. Keep `SUPABASE_SECRET_KEY` and database credentials server-side only. Configure Supabase backups and Storage retention for uploaded proof objects.
+
+### Other hosting providers
+
+Build with `pnpm --filter @cubesmp/web build` and run with `pnpm --filter @cubesmp/web start`. Configure HTTPS and provide the same runtime environment variables.
 
 ## 7. Install CubeSMP Bridge
 

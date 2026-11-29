@@ -30,6 +30,10 @@ CubeSMP is a Minecraft server storefront and management platform with a Next.js 
 
 The starter catalog includes VIP, MVP, ELITE and 1,000 / 3,000 / 5,000 / 10,000 point packages with sample PHP prices. Change them in Admin → Store before launch. GCash and Maya remain disabled until the Owner configures real payment details.
 
+## Deploy to Vercel
+
+The web app is configured for Vercel. In Vercel, import `veyl-dev/CubeSMP`, set **Root Directory** to `apps/web`, enable **Include files outside the Root Directory**, and use the included `apps/web/vercel.json` build/install commands. Add the production environment variables listed in [Vercel deployment](docs/DEPLOYMENT.md#vercel-deployment). Deploy only after the existing Supabase database is reachable and Prisma migration history has been baselined. The Paper Bridge remains deployed on your Minecraft host; Vercel hosts only the website and API.
+
 ## Build the Bridge plugin
 
 Run `mvn -f apps/bridge/pom.xml package`. The plugin JAR is created under `apps/bridge/target/`. Install it on the target Paper server, edit `plugins/CubeSMPBridge/config.yml`, then restart the server.
